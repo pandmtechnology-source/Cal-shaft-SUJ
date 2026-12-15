@@ -88,6 +88,30 @@
         .tab-btn.active { background: var(--accent-hover); color: white; }
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
+        .pane { border: 2px solid; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+        .pane .grid-results { margin-bottom: 0; }
+        .pane-buy { border-color: rgba(251,113,133,0.55); }
+        .pane-sell { border-color: rgba(74,222,128,0.55); }
+        .doc-box { display: none; }
+        .doc-box input { max-width: 320px; margin-bottom: 12px; }
+        .doc-box canvas { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto 12px; border-radius: 6px; }
+        .doc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .doc-actions button { flex: 1; min-width: 140px; padding: 12px; border: none; border-radius: 6px; background: var(--accent-hover); color: #fff; font-weight: bold; cursor: pointer; }
+        details.calc-dd > summary { list-style: none; cursor: pointer; font-size: 16px; font-weight: bold; color: var(--text); display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        details.calc-dd > summary::-webkit-details-marker { display: none; }
+        details.calc-dd > summary::after { content: '🔽'; font-size: 13px; font-weight: normal; }
+        details.calc-dd[open] > summary::after { content: '🔼'; }
+        details.calc-dd:not([open]) > summary { margin-bottom: 0; }
+        /* ช่อง ซื้อ/ขาย ย่อเหลือครึ่งหนึ่ง */
+        details.calc-dd .pane { padding: 6px; margin-bottom: 8px; border-width: 1px; }
+        details.calc-dd .row-label { font-size: 15px; margin-bottom: 4px; padding-left: 5px; border-left-width: 3px; }
+        details.calc-dd .grid-results { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+        details.calc-dd .grid-results.buy-row { margin-bottom: 0; }
+        details.calc-dd .result-card { padding: 5px; font-size: 14px; border-radius: 5px; }
+        details.calc-dd .result-card span:not(.nw) { font-size: 15px !important; margin-top: 2px; }
+        details.calc-dd .vat-line + .vat-line { margin-top: 3px; }
+        .add-cell { display: flex; align-items: flex-end; }
+        .sub-box { margin-bottom: 24px; }
     </style>
 </head>
 <body>
@@ -136,70 +160,27 @@
                         <label>จำนวนที่สั่งซื้อ (ชิ้น)</label>
                         <input type="number" id="inputQty_suj2" value="1" oninput="calculateOutputs('suj2')">
                     </div>
+                    <div class="add-cell"><button onclick="addOrderRow('suj2')" class="btn-add">➕ บันทึกรายการลงตารางสรุป</button></div>
                 </div>
 
-                <div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
+                <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
+                <div class="pane pane-buy"><div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
                 <div class="grid-results buy-row">
                     <div class="result-card bg-cost"><span class="nw">ราคาทุนที่ซื้อ</span>(ต่อท่อน ก่อน VAT)<span id="resCostPerPiece_suj2">-</span></div>
                     <div class="result-card bg-weight"><span class="nw">น้ำหนัก</span>(กก./ท่อน)<span id="resWeightPerPiece_suj2">-</span></div>
                     <div class="result-card bg-weight"><span class="nw">น้ำหนักรวม</span>(ตามจำนวนท่อน, กก.)<span id="resWeightTotal_suj2">-</span></div>
                 </div>
 
-                <div class="row-label sell">💰 ขาย</div>
+                </div><div class="pane pane-sell"><div class="row-label sell">💰 ขาย</div>
                 <div class="grid-results">
                     <div class="result-card bg-mm"><span class="nw">ราคาขาย</span>(ต่อชิ้น)<span id="resPricePerMm_suj2">-</span></div>
                     <div class="result-card bg-total"><span class="nw">ราคาขาย</span>ตามจำนวน<span id="resTotalSell_suj2" style="font-size:18px;">-</span></div>
-                    <div class="result-card bg-vat"><div class="vat-line"><span class="nw">ราคาขาย</span> ก่อน VAT<span id="resBeforeVat_suj2">-</span></div><div class="vat-line"><span class="nw">ราคาขาย</span> รวม VAT 7%<span id="resWithVat_suj2">-</span></div></div>
+                    <div class="result-card bg-vat"><div class="vat-line"><span class="nw">ราคาขาย</span> ก่อน VAT<span id="resBeforeVat_suj2">-</span></div></div>
                     <div class="result-card bg-profit">กำไรรวม(ก่อน VAT)<span id="resProfit_suj2">-</span></div>
                 </div>
 
-                <button onclick="addOrderRow('suj2')" class="btn-add">➕ บันทึกรายการลงตารางสรุปด้านล่าง</button>
-            </div>
-
-            <div class="section-box">
-                <h2>📋 ตารางสรุปรายการซื้อขายจริง (SUJ Linear)</h2>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dia.</th> <th>ความยาว (มม.)</th> <th>ราคาซื้อก่อนแวท</th> <th>ราคาซื้อรวมแวท</th> <th>จำนวน</th> <th>บวก % กำไร</th> <th><span class="nw">ราคาขาย</span>ก่อนแวท</th> <th><span class="nw">ราคาขาย</span>รวมแวท</th> <th>กำไรก่อน VAT</th>
-                            </tr>
-                        </thead>
-                        <tbody id="orderTableBody_suj2">
-                            <tr style="color:#94a3b8;"><td colspan="10" style="padding:30px;">ยังไม่มีรายการสินค้าถูกเพิ่มเข้ามา</td></tr>
-                        </tbody>
-                        <tfoot>
-                            <tr style="background:#273449; font-weight:bold; border-top:2px solid #64748b;">
-                                <td colspan="2" style="text-align:right; padding:10px;">ยอดรวมทั้งสิ้น (Grand Total):<br><span style="font-weight:normal; font-size:11px; color:#94a3b8;">รวมราคาซื้อก่อนแวท / รวมราคาซื้อรวมแวท</span></td>
-                                <td id="grandTotalCost_suj2" class="text-purple" style="font-size:16px;">-</td>
-                                <td id="grandTotalCostVat_suj2" class="text-purple" style="font-size:16px;">-</td>
-                                <td></td>
-                                <td></td>
-                                <td id="grandTotalSell_suj2" class="text-blue" style="font-size:16px;">-</td>
-                                <td id="grandTotalVat_suj2" class="text-blue" style="font-size:16px;">-</td>
-                                <td id="grandTotalProfit_suj2" class="text-green" style="font-size:16px;">-</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
                 </div>
-            </div>
-
-            <div class="section-box">
-                <button onclick="toggleRefTable('suj2')" class="toggle-btn">
-                    <span>📊 ตารางอ้างอิง<span class="nw">ราคาขาย</span>ต่อเมตร (SUJ Linear)</span>
-                    <span id="toggleIcon_suj2">🔽 คลิกเพื่อเปิดดู</span>
-                </button>
-                <div id="refTableWrapper_suj2" style="overflow-x:auto; margin-top:15px; display:none;">
-                    <table style="text-align:left;">
-                        <thead>
-                            <tr style="background:#172033;">
-                                <th>Dia</th> <th>บาท/เมตร</th> <th id="markupTableHeader_suj2">บวกเพิ่ม (40%)</th> <th class="text-blue"><span class="nw">ราคาขาย</span>/เมตร</th>
-                            </tr>
-                        </thead>
-                        <tbody id="refTableBody_suj2"></tbody>
-                    </table>
-                </div>
+                </details>
             </div>
 
         </div>
@@ -238,70 +219,27 @@
                         <label>จำนวนที่สั่งซื้อ (ชิ้น)</label>
                         <input type="number" id="inputQty_s45c" value="1" oninput="calculateOutputs('s45c')">
                     </div>
+                    <div class="add-cell"><button onclick="addOrderRow('s45c')" class="btn-add">➕ บันทึกรายการลงตารางสรุป</button></div>
                 </div>
 
-                <div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
+                <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
+                <div class="pane pane-buy"><div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
                 <div class="grid-results buy-row">
                     <div class="result-card bg-cost"><span class="nw">ราคาทุนที่ซื้อ</span>(ต่อท่อน ก่อน VAT)<span id="resCostPerPiece_s45c">-</span></div>
                     <div class="result-card bg-weight"><span class="nw">น้ำหนัก</span>(กก./ท่อน)<span id="resWeightPerPiece_s45c">-</span></div>
                     <div class="result-card bg-weight"><span class="nw">น้ำหนักรวม</span>(ตามจำนวนท่อน, กก.)<span id="resWeightTotal_s45c">-</span></div>
                 </div>
 
-                <div class="row-label sell">💰 ขาย</div>
+                </div><div class="pane pane-sell"><div class="row-label sell">💰 ขาย</div>
                 <div class="grid-results">
                     <div class="result-card bg-mm"><span class="nw">ราคาขาย</span>(ต่อชิ้น)<span id="resPricePerMm_s45c">-</span></div>
                     <div class="result-card bg-total"><span class="nw">ราคาขาย</span>ตามจำนวน<span id="resTotalSell_s45c" style="font-size:18px;">-</span></div>
-                    <div class="result-card bg-vat"><div class="vat-line"><span class="nw">ราคาขาย</span> ก่อน VAT<span id="resBeforeVat_s45c">-</span></div><div class="vat-line"><span class="nw">ราคาขาย</span> รวม VAT 7%<span id="resWithVat_s45c">-</span></div></div>
+                    <div class="result-card bg-vat"><div class="vat-line"><span class="nw">ราคาขาย</span> ก่อน VAT<span id="resBeforeVat_s45c">-</span></div></div>
                     <div class="result-card bg-profit">กำไรรวม(ก่อน VAT)<span id="resProfit_s45c">-</span></div>
                 </div>
 
-                <button onclick="addOrderRow('s45c')" class="btn-add">➕ บันทึกรายการลงตารางสรุปด้านล่าง</button>
-            </div>
-
-            <div class="section-box">
-                <h2>📋 ตารางสรุปรายการซื้อขายจริง (S45C)</h2>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Dia.</th> <th>ความยาว (มม.)</th> <th>ราคาซื้อก่อนแวท</th> <th>ราคาซื้อรวมแวท</th> <th>จำนวน</th> <th>บวก % กำไร</th> <th><span class="nw">ราคาขาย</span>ก่อนแวท</th> <th><span class="nw">ราคาขาย</span>รวมแวท</th> <th>กำไรก่อน VAT</th>
-                            </tr>
-                        </thead>
-                        <tbody id="orderTableBody_s45c">
-                            <tr style="color:#94a3b8;"><td colspan="10" style="padding:30px;">ยังไม่มีรายการสินค้าถูกเพิ่มเข้ามา</td></tr>
-                        </tbody>
-                        <tfoot>
-                            <tr style="background:#273449; font-weight:bold; border-top:2px solid #64748b;">
-                                <td colspan="2" style="text-align:right; padding:10px;">ยอดรวมทั้งสิ้น (Grand Total):<br><span style="font-weight:normal; font-size:11px; color:#94a3b8;">รวมราคาซื้อก่อนแวท / รวมราคาซื้อรวมแวท</span></td>
-                                <td id="grandTotalCost_s45c" class="text-purple" style="font-size:16px;">-</td>
-                                <td id="grandTotalCostVat_s45c" class="text-purple" style="font-size:16px;">-</td>
-                                <td></td>
-                                <td></td>
-                                <td id="grandTotalSell_s45c" class="text-blue" style="font-size:16px;">-</td>
-                                <td id="grandTotalVat_s45c" class="text-blue" style="font-size:16px;">-</td>
-                                <td id="grandTotalProfit_s45c" class="text-green" style="font-size:16px;">-</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
                 </div>
-            </div>
-
-            <div class="section-box">
-                <button onclick="toggleRefTable('s45c')" class="toggle-btn">
-                    <span>📊 ตารางอ้างอิง<span class="nw">ราคาขาย</span>ต่อเมตร (S45C)</span>
-                    <span id="toggleIcon_s45c">🔽 คลิกเพื่อเปิดดู</span>
-                </button>
-                <div id="refTableWrapper_s45c" style="overflow-x:auto; margin-top:15px; display:none;">
-                    <table style="text-align:left;">
-                        <thead>
-                            <tr style="background:#172033;">
-                                <th>Dia</th> <th>บาท/เมตร</th> <th id="markupTableHeader_s45c">บวกเพิ่ม (40%)</th> <th class="text-blue"><span class="nw">ราคาขาย</span>/เมตร</th>
-                            </tr>
-                        </thead>
-                        <tbody id="refTableBody_s45c"></tbody>
-                    </table>
-                </div>
+                </details>
             </div>
 
         </div>
@@ -339,27 +277,115 @@
                         <label>จำนวนที่สั่งซื้อ (ชิ้น)</label>
                         <input type="number" id="inputQty_hydraulic" value="1" oninput="calculateOutputs('hydraulic')">
                     </div>
+                    <div class="add-cell"><button onclick="addOrderRow('hydraulic')" class="btn-add">➕ บันทึกรายการลงตารางสรุป</button></div>
                 </div>
 
-                <div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
+                <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
+                <div class="pane pane-buy"><div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
                 <div class="grid-results buy-row">
                     <div class="result-card bg-cost"><span class="nw">ราคาทุนที่ซื้อ</span>(ต่อท่อน ก่อน VAT)<span id="resCostPerPiece_hydraulic">-</span></div>
                     <div class="result-card bg-weight"><span class="nw">น้ำหนัก</span>(กก./ท่อน)<span id="resWeightPerPiece_hydraulic">-</span></div>
                     <div class="result-card bg-weight"><span class="nw">น้ำหนักรวม</span>(ตามจำนวนท่อน, กก.)<span id="resWeightTotal_hydraulic">-</span></div>
                 </div>
 
-                <div class="row-label sell">💰 ขาย</div>
+                </div><div class="pane pane-sell"><div class="row-label sell">💰 ขาย</div>
                 <div class="grid-results">
                     <div class="result-card bg-mm"><span class="nw">ราคาขาย</span>(ต่อชิ้น)<span id="resPricePerMm_hydraulic">-</span></div>
                     <div class="result-card bg-total"><span class="nw">ราคาขาย</span>ตามจำนวน<span id="resTotalSell_hydraulic" style="font-size:18px;">-</span></div>
-                    <div class="result-card bg-vat"><div class="vat-line"><span class="nw">ราคาขาย</span> ก่อน VAT<span id="resBeforeVat_hydraulic">-</span></div><div class="vat-line"><span class="nw">ราคาขาย</span> รวม VAT 7%<span id="resWithVat_hydraulic">-</span></div></div>
+                    <div class="result-card bg-vat"><div class="vat-line"><span class="nw">ราคาขาย</span> ก่อน VAT<span id="resBeforeVat_hydraulic">-</span></div></div>
                     <div class="result-card bg-profit">กำไรรวม(ก่อน VAT)<span id="resProfit_hydraulic">-</span></div>
                 </div>
 
-                <button onclick="addOrderRow('hydraulic')" class="btn-add">➕ บันทึกรายการลงตารางสรุปด้านล่าง</button>
+                </div>
+                </details>
             </div>
 
-            <div class="section-box">
+        </div>
+
+        <div class="section-box doc-box pane-sell" id="docBox_sell" style="border-width:2px;">
+            <h2>💰 ใบเสนอราคา (ส่งลูกค้า)</h2>
+            <label for="customerName">ชื่อลูกค้า (แสดงในรูป)</label>
+            <input type="text" id="customerName" oninput="renderDocs()">
+            <canvas id="doc_sell"></canvas>
+            <div class="doc-actions">
+                <button onclick="copyDoc('sell')">📋 คัดลอกรูป</button>
+                <button onclick="saveDoc('sell')">💾 บันทึกรูป</button>
+                <button onclick="shareDoc('sell')">📤 แชร์ไป LINE</button>
+            </div>
+        </div>
+        <div class="section-box doc-box pane-buy" id="docBox_buy" style="border-width:2px;">
+            <h2>🛒 ใบสั่งซื้อ (ส่งฝ่ายจัดซื้อ)</h2>
+            <canvas id="doc_buy"></canvas>
+            <div class="doc-actions">
+                <button onclick="copyDoc('buy')">📋 คัดลอกรูป</button>
+                <button onclick="saveDoc('buy')">💾 บันทึกรูป</button>
+                <button onclick="shareDoc('buy')">📤 แชร์ไป LINE</button>
+            </div>
+        </div>
+
+
+        <!-- ============ ตารางสรุป + สรุปรวม (หน้าต่างเดียว) ============ -->
+        <details class="section-box calc-dd" id="summaryDD">
+            <summary>📋 ตารางสรุปรายการซื้อขาย / 🧮 สรุปรวมยอดขายทั้งหมด</summary>
+            <div class="sub-box" id="orderBox_suj2">
+                <h2>📋 ตารางสรุปรายการซื้อขายจริง (SUJ Linear)</h2>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dia.</th> <th>ความยาว (มม.)</th> <th>ราคาซื้อก่อนแวท</th> <th>ราคาซื้อรวมแวท</th> <th>จำนวน</th> <th>บวก % กำไร</th> <th><span class="nw">ราคาขาย</span>ก่อนแวท</th> <th><span class="nw">ราคาขาย</span>รวมแวท</th> <th>กำไรก่อน VAT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTableBody_suj2">
+                            <tr style="color:#94a3b8;"><td colspan="10" style="padding:30px;">ยังไม่มีรายการสินค้าถูกเพิ่มเข้ามา</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#273449; font-weight:bold; border-top:2px solid #64748b;">
+                                <td colspan="2" style="text-align:right; padding:10px;">ยอดรวมทั้งสิ้น (Grand Total):<br><span style="font-weight:normal; font-size:11px; color:#94a3b8;">รวมราคาซื้อก่อนแวท / รวมราคาซื้อรวมแวท</span></td>
+                                <td id="grandTotalCost_suj2" class="text-purple" style="font-size:16px;">-</td>
+                                <td id="grandTotalCostVat_suj2" class="text-purple" style="font-size:16px;">-</td>
+                                <td></td>
+                                <td></td>
+                                <td id="grandTotalSell_suj2" class="text-blue" style="font-size:16px;">-</td>
+                                <td id="grandTotalVat_suj2" class="text-blue" style="font-size:16px;">-</td>
+                                <td id="grandTotalProfit_suj2" class="text-green" style="font-size:16px;">-</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="sub-box" id="orderBox_s45c" style="display:none;">
+                <h2>📋 ตารางสรุปรายการซื้อขายจริง (S45C)</h2>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dia.</th> <th>ความยาว (มม.)</th> <th>ราคาซื้อก่อนแวท</th> <th>ราคาซื้อรวมแวท</th> <th>จำนวน</th> <th>บวก % กำไร</th> <th><span class="nw">ราคาขาย</span>ก่อนแวท</th> <th><span class="nw">ราคาขาย</span>รวมแวท</th> <th>กำไรก่อน VAT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTableBody_s45c">
+                            <tr style="color:#94a3b8;"><td colspan="10" style="padding:30px;">ยังไม่มีรายการสินค้าถูกเพิ่มเข้ามา</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#273449; font-weight:bold; border-top:2px solid #64748b;">
+                                <td colspan="2" style="text-align:right; padding:10px;">ยอดรวมทั้งสิ้น (Grand Total):<br><span style="font-weight:normal; font-size:11px; color:#94a3b8;">รวมราคาซื้อก่อนแวท / รวมราคาซื้อรวมแวท</span></td>
+                                <td id="grandTotalCost_s45c" class="text-purple" style="font-size:16px;">-</td>
+                                <td id="grandTotalCostVat_s45c" class="text-purple" style="font-size:16px;">-</td>
+                                <td></td>
+                                <td></td>
+                                <td id="grandTotalSell_s45c" class="text-blue" style="font-size:16px;">-</td>
+                                <td id="grandTotalVat_s45c" class="text-blue" style="font-size:16px;">-</td>
+                                <td id="grandTotalProfit_s45c" class="text-green" style="font-size:16px;">-</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="sub-box" id="orderBox_hydraulic" style="display:none;">
                 <h2>📋 ตารางสรุปรายการซื้อขายจริง (ท่อไฮดรอลิค)</h2>
                 <div style="overflow-x:auto;">
                     <table>
@@ -388,27 +414,8 @@
                 </div>
             </div>
 
-            <div class="section-box">
-                <button onclick="toggleRefTable('hydraulic')" class="toggle-btn">
-                    <span>📊 ตารางอ้างอิง<span class="nw">ราคาขาย</span>ต่อเมตร (ท่อไฮดรอลิค)</span>
-                    <span id="toggleIcon_hydraulic">🔽 คลิกเพื่อเปิดดู</span>
-                </button>
-                <div id="refTableWrapper_hydraulic" style="overflow-x:auto; margin-top:15px; display:none;">
-                    <table style="text-align:left;">
-                        <thead>
-                            <tr style="background:#172033;">
-                                <th>ID x OD</th> <th>บาท/เมตร</th> <th id="markupTableHeader_hydraulic">บวกเพิ่ม (40%)</th> <th class="text-blue"><span class="nw">ราคาขาย</span>/เมตร</th>
-                            </tr>
-                        </thead>
-                        <tbody id="refTableBody_hydraulic"></tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-
         <!-- ============ สรุปรวมทั้งหมด (SUJ2 + S45C) ============ -->
-        <div class="section-box" id="combinedSummaryBox" style="border: 2px solid #3b82f6; display:none;">
+        <div class="sub-box" id="combinedSummaryBox" style="display:none;">
             <h2>🧮 สรุปรวมยอดขายทั้งหมด (SUJ Linear + S45C + ท่อไฮดรอลิค)</h2>
             <div class="grid-results">
                 <div class="result-card bg-total">ยอดขายรวม ก่อน VAT<span id="combinedSell" style="font-size:18px;">-</span></div>
@@ -438,7 +445,58 @@
                 </table>
             </div>
         </div>
+        </details>
 
+        <div class="section-box" id="refBox_suj2">
+                <button onclick="toggleRefTable('suj2')" class="toggle-btn">
+                    <span>📊 ตารางอ้างอิง<span class="nw">ราคาขาย</span>ต่อเมตร (SUJ Linear)</span>
+                    <span id="toggleIcon_suj2">🔽 คลิกเพื่อเปิดดู</span>
+                </button>
+                <div id="refTableWrapper_suj2" style="overflow-x:auto; margin-top:15px; display:none;">
+                    <table style="text-align:left;">
+                        <thead>
+                            <tr style="background:#172033;">
+                                <th>Dia</th> <th>บาท/เมตร</th> <th id="markupTableHeader_suj2">บวกเพิ่ม (40%)</th> <th class="text-blue"><span class="nw">ราคาขาย</span>/เมตร</th>
+                            </tr>
+                        </thead>
+                        <tbody id="refTableBody_suj2"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        <div class="section-box" id="refBox_s45c" style="display:none;">
+                <button onclick="toggleRefTable('s45c')" class="toggle-btn">
+                    <span>📊 ตารางอ้างอิง<span class="nw">ราคาขาย</span>ต่อเมตร (S45C)</span>
+                    <span id="toggleIcon_s45c">🔽 คลิกเพื่อเปิดดู</span>
+                </button>
+                <div id="refTableWrapper_s45c" style="overflow-x:auto; margin-top:15px; display:none;">
+                    <table style="text-align:left;">
+                        <thead>
+                            <tr style="background:#172033;">
+                                <th>Dia</th> <th>บาท/เมตร</th> <th id="markupTableHeader_s45c">บวกเพิ่ม (40%)</th> <th class="text-blue"><span class="nw">ราคาขาย</span>/เมตร</th>
+                            </tr>
+                        </thead>
+                        <tbody id="refTableBody_s45c"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        <div class="section-box" id="refBox_hydraulic" style="display:none;">
+                <button onclick="toggleRefTable('hydraulic')" class="toggle-btn">
+                    <span>📊 ตารางอ้างอิง<span class="nw">ราคาขาย</span>ต่อเมตร (ท่อไฮดรอลิค)</span>
+                    <span id="toggleIcon_hydraulic">🔽 คลิกเพื่อเปิดดู</span>
+                </button>
+                <div id="refTableWrapper_hydraulic" style="overflow-x:auto; margin-top:15px; display:none;">
+                    <table style="text-align:left;">
+                        <thead>
+                            <tr style="background:#172033;">
+                                <th>ID x OD</th> <th>บาท/เมตร</th> <th id="markupTableHeader_hydraulic">บวกเพิ่ม (40%)</th> <th class="text-blue"><span class="nw">ราคาขาย</span>/เมตร</th>
+                            </tr>
+                        </thead>
+                        <tbody id="refTableBody_hydraulic"></tbody>
+                    </table>
+                </div>
+            </div>
     </div>
     <script>
         // === ราคาทุนอ้างอิงของแต่ละวัสดุ ===
@@ -704,6 +762,8 @@
             ['suj2', 's45c', 'hydraulic'].forEach(m => {
                 document.getElementById(`tabContent_${m}`).classList.toggle('active', m === material);
                 document.getElementById(`tabBtn_${m}`).classList.toggle('active', m === material);
+                document.getElementById(`orderBox_${m}`).style.display = m === material ? '' : 'none';
+                document.getElementById(`refBox_${m}`).style.display = m === material ? '' : 'none';
             });
         }
 
@@ -958,6 +1018,7 @@
             document.getElementById('combinedSell').textContent = totalSell.toLocaleString(undefined, {minimumFractionDigits: 2});
             document.getElementById('combinedVat').textContent = totalVat.toLocaleString(undefined, {minimumFractionDigits: 2});
             document.getElementById('combinedProfit').textContent = totalProfit.toLocaleString(undefined, {minimumFractionDigits: 2});
+            renderDocs();
         }
 
         function deleteOrder(material, index) {
@@ -1008,6 +1069,112 @@
                 wrapper.style.display = 'none';
                 icon.textContent = '🔽 คลิกเพื่อเปิดดู';
             }
+        }
+
+        // === รูปใบเสนอราคา / ใบสั่งซื้อ ===
+        const DOC = {
+            sell: { title: 'ใบเสนอราคา', price: 'totalSell', color: '#166534', file: 'ใบเสนอราคา' },
+            buy: { title: 'ใบสั่งซื้อ', price: 'totalCost', color: '#9f1239', file: 'ใบสั่งซื้อ' }
+        };
+        const SPECS = {
+            suj2: 'เจียรผิว ชุบแข็ง และ ชุบฮาร์ดโครม (g6)',
+            s45c: 'เจียรผิว ฮาร์ดโครม (f7)'
+        };
+        const money = n => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function renderDocs() {
+            const items = ['suj2', 's45c', 'hydraulic'].flatMap(m => savedOrders[m].map(o => ({ ...o, m })));
+            Object.keys(DOC).forEach(k => {
+                document.getElementById('docBox_' + k).style.display = items.length ? 'block' : 'none';
+                if (items.length) drawDoc(k, items);
+            });
+        }
+
+        function drawDoc(k, items) {
+            const d = DOC[k], c = document.getElementById('doc_' + k);
+            const W = 900, rowH = 44, top = 160, H = top + rowH * (items.length + 1) + 160;
+            c.width = W * 2; c.height = H * 2;
+            const g = c.getContext('2d');
+            g.scale(2, 2);
+            g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+            const text = (t, x, y, o = {}) => {
+                g.font = `${o.b ? 'bold ' : ''}${o.s || 17}px Tahoma, sans-serif`;
+                g.fillStyle = o.c || '#111827';
+                g.textAlign = o.a || 'left';
+                g.fillText(t, x, y, o.w);
+            };
+            g.fillStyle = d.color; g.fillRect(0, 0, W, 10);
+            text('P and M Technology', 30, 55, { b: true, s: 26 });
+            text(d.title, 870, 55, { b: true, s: 26, c: d.color, a: 'right' });
+            text('วันที่ ' + new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' }), 870, 90, { a: 'right' });
+            const name = document.getElementById('customerName').value.trim();
+            if (k === 'sell' && name) text('ลูกค้า: ' + name, 30, 90, { w: 560 });
+
+            // [หัวตาราง, ตำแหน่ง x, การจัดชิด]
+            const cols = [['#', 45, 'center'], ['วัสดุ', 75, 'left'], ['ขนาด (มม.)', 320, 'center'], ['ยาว (มม.)', 440, 'center'],
+                ['จำนวน', 530, 'center'], [k === 'sell' ? 'ราคา/ชิ้น' : 'ทุน/ชิ้น', 710, 'right'], ['รวมเงิน', 870, 'right']];
+            g.fillStyle = d.color; g.fillRect(30, top - 30, 840, rowH);
+            cols.forEach(([h, x, a]) => text(h, x, top - 2, { b: true, c: '#fff', a }));
+
+            let sum = 0;
+            items.forEach((o, i) => {
+                const y = top + rowH * (i + 1) - 2, amount = o[d.price];
+                sum += amount;
+                if (i % 2) { g.fillStyle = '#f3f4f6'; g.fillRect(30, y - 28, 840, rowH); }
+                [i + 1, materialLabels[o.m], o.dia, o.length, o.qty, money(amount / o.qty), money(amount)]
+                    .forEach((v, j) => text(String(v), cols[j][1], y, { a: cols[j][2], w: j === 1 ? 180 : 150 }));
+            });
+
+            let y = top + rowH * items.length + 55;
+            const specMats = [...new Set(items.map(o => o.m))].filter(m => SPECS[m]);
+            if (specMats.length) {
+                text('สเปกสินค้า', 30, y, { b: true });
+                specMats.forEach((m, i) => text(`${materialLabels[m]}: ${SPECS[m]}`, 30, y + 30 * (i + 1), { w: 640 }));
+            }
+            [['ยอดก่อน VAT', sum], ['VAT 7%', sum * 0.07], ['ยอดรวมสุทธิ', sum * 1.07]].forEach(([label, v], i) => {
+                const o = i === 2 ? { b: true, s: 22, c: d.color } : {};
+                text(label, 710, y, { ...o, a: 'right' });
+                text(money(v), 870, y, { ...o, a: 'right' });
+                y += 36;
+            });
+        }
+
+        const docName = k => `${DOC[k].file}_${new Date().toLocaleDateString('sv-SE')}.png`;
+
+        function saveDoc(k) {
+            const a = document.createElement('a');
+            a.href = document.getElementById('doc_' + k).toDataURL('image/png');
+            a.download = docName(k);
+            a.click();
+        }
+
+        function notify(msg) {
+            document.getElementById('modalMessage').textContent = msg;
+            const b = document.createElement('button');
+            b.className = 'modal-btn-ok'; b.textContent = 'ตกลง';
+            b.onclick = () => document.getElementById('customModal').classList.remove('show');
+            document.getElementById('modalButtons').replaceChildren(b);
+            document.getElementById('customModal').classList.add('show');
+        }
+
+        async function copyDoc(k) {
+            try {
+                const blob = new Promise(r => document.getElementById('doc_' + k).toBlob(r, 'image/png'));
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                notify('คัดลอกรูปแล้ว เปิดแชต LINE แล้วกดวาง (Ctrl+V) ได้เลย');
+            } catch (e) {
+                notify('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ กรุณาใช้ปุ่ม "บันทึกรูป"');
+            }
+        }
+
+        async function shareDoc(k) {
+            const bytes = Uint8Array.from(atob(document.getElementById('doc_' + k).toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
+            const files = [new File([bytes], docName(k), { type: 'image/png' })];
+            if (!navigator.canShare || !navigator.canShare({ files })) {
+                notify('เครื่องนี้แชร์รูปตรงไม่ได้ กรุณาใช้ "คัดลอกรูป" หรือ "บันทึกรูป"');
+                return;
+            }
+            try { await navigator.share({ files }); } catch (e) { /* ผู้ใช้กดยกเลิก */ }
         }
     </script>
 
