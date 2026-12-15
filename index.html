@@ -753,6 +753,7 @@
                 () => {
                     resetMaterialToDefault(material);
                     updateCombinedSummary();
+                    Object.keys(DOC).forEach(k => { document.getElementById('docBox_' + k).style.display = 'none'; });
                 }
             );
         }
