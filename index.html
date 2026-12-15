@@ -112,6 +112,11 @@
         details.calc-dd .vat-line + .vat-line { margin-top: 3px; }
         .add-cell { display: flex; align-items: flex-end; }
         .sub-box { margin-bottom: 24px; }
+        .edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .edit-row .edit-name { flex: 1; min-width: 180px; font-size: 15px; }
+        .edit-row button { width: 36px; height: 36px; border: none; border-radius: 6px; background: var(--accent-hover); color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .edit-row button.btn-delete { width: auto; padding: 0 12px; font-size: 13px; }
+        .edit-row input { width: 64px; margin: 0; text-align: center; font-size: 15px; }
     </style>
 </head>
 <body>
@@ -160,7 +165,7 @@
                         <label>จำนวนที่สั่งซื้อ (ชิ้น)</label>
                         <input type="number" id="inputQty_suj2" value="1" oninput="calculateOutputs('suj2')">
                     </div>
-                    <div class="add-cell"><button onclick="addOrderRow('suj2')" class="btn-add">➕ บันทึกรายการลงตารางสรุป</button></div>
+                    <div class="add-cell"><button onclick="addOrderRow('suj2')" class="btn-add">➕ บันทึกรายการ</button></div>
                 </div>
 
                 <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
@@ -219,7 +224,7 @@
                         <label>จำนวนที่สั่งซื้อ (ชิ้น)</label>
                         <input type="number" id="inputQty_s45c" value="1" oninput="calculateOutputs('s45c')">
                     </div>
-                    <div class="add-cell"><button onclick="addOrderRow('s45c')" class="btn-add">➕ บันทึกรายการลงตารางสรุป</button></div>
+                    <div class="add-cell"><button onclick="addOrderRow('s45c')" class="btn-add">➕ บันทึกรายการ</button></div>
                 </div>
 
                 <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
@@ -277,7 +282,7 @@
                         <label>จำนวนที่สั่งซื้อ (ชิ้น)</label>
                         <input type="number" id="inputQty_hydraulic" value="1" oninput="calculateOutputs('hydraulic')">
                     </div>
-                    <div class="add-cell"><button onclick="addOrderRow('hydraulic')" class="btn-add">➕ บันทึกรายการลงตารางสรุป</button></div>
+                    <div class="add-cell"><button onclick="addOrderRow('hydraulic')" class="btn-add">➕ บันทึกรายการ</button></div>
                 </div>
 
                 <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
@@ -300,6 +305,11 @@
                 </details>
             </div>
 
+        </div>
+
+        <div class="section-box doc-box" id="editBox">
+            <h2>✏️ แก้ไขรายการ (ปรับจำนวน / ลบ)</h2>
+            <div id="editList"></div>
         </div>
 
         <div class="section-box doc-box pane-sell" id="docBox_sell" style="border-width:2px;">
@@ -754,6 +764,7 @@
                     resetMaterialToDefault(material);
                     updateCombinedSummary();
                     Object.keys(DOC).forEach(k => { document.getElementById('docBox_' + k).style.display = 'none'; });
+                    document.getElementById('editBox').style.display = 'none';
                 }
             );
         }
@@ -931,7 +942,7 @@
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${order.dia}</td>
+                    <td>${diaText(material, order.dia)}</td>
                     <td>${order.length}</td>
                     <td>${order.totalCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                     <td>${order.totalCostWithVat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
@@ -998,7 +1009,7 @@
                     const detailRow = document.createElement('tr');
                     detailRow.innerHTML = `
                         <td class="font-bold">${materialLabels[m]}</td>
-                        <td>${order.dia}</td>
+                        <td>${diaText(m, order.dia)}</td>
                         <td>${order.length}</td>
                         <td>${order.totalCost.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                         <td>${order.totalCostWithVat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
@@ -1078,17 +1089,53 @@
             buy: { title: 'ใบสั่งซื้อ', price: 'totalCost', color: '#9f1239', file: 'ใบสั่งซื้อ' }
         };
         const SPECS = {
-            suj2: 'เจียรผิว ชุบแข็ง และ ชุบฮาร์ดโครม (g6)',
-            s45c: 'เจียรผิว ฮาร์ดโครม (f7)'
+            suj2: 'เจียรผิว ชุบแข็ง และ ชุบฮาร์ดโครม (OD : g6)',
+            s45c: 'เจียรผิว ฮาร์ดโครม (OD : f7)',
+            hydraulic: 'ขัดในเรียบ (ID : G7)'
         };
         const money = n => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         function renderDocs() {
             const items = ['suj2', 's45c', 'hydraulic'].flatMap(m => savedOrders[m].map(o => ({ ...o, m })));
+            document.getElementById('editBox').style.display = items.length ? 'block' : 'none';
+            renderEditList();
             Object.keys(DOC).forEach(k => {
                 document.getElementById('docBox_' + k).style.display = items.length ? 'block' : 'none';
                 if (items.length) drawDoc(k, items);
             });
+        }
+
+        function diaText(m, dia) {
+            return m === 'hydraulic' ? 'ID ' + String(dia).replace(/\s*x\s*/i, ' x OD ') : 'Dia. ' + dia;
+        }
+
+        function specName(m, o) {
+            if (m !== 'hydraulic') return `Dia. ${o.dia} x L ${o.length} มม.`;
+            const [id, od] = String(o.dia).split(/\s*x\s*/i);
+            return `ID ${id} x OD ${od} x L ${o.length} มม.`;
+        }
+
+        function renderEditList() {
+            const box = document.getElementById('editList');
+            let n = 0;
+            box.innerHTML = ['suj2', 's45c', 'hydraulic'].flatMap(m => savedOrders[m].map((o, i) => `
+                <div class="edit-row">
+                    <div class="edit-name">${++n}. ${materialLabels[m]} ${specName(m, o)}</div>
+                    <button onclick="changeQty('${m}', ${i}, ${o.qty - 1})">−</button>
+                    <input type="number" min="1" value="${o.qty}" onchange="changeQty('${m}', ${i}, this.value)">
+                    <button onclick="changeQty('${m}', ${i}, ${o.qty + 1})">+</button>
+                    <button class="btn-delete" onclick="deleteOrder('${m}', ${i})">❌ ลบ</button>
+                </div>`)).join('');
+        }
+
+        function changeQty(material, index, value) {
+            const o = savedOrders[material][index];
+            const q = Math.floor(Number(value));
+            if (!o || !(q >= 1)) { renderEditList(); return; }
+            const f = q / o.qty;
+            ['totalSell', 'totalWithVat', 'totalCost', 'totalCostWithVat', 'profit'].forEach(key => { o[key] *= f; });
+            o.qty = q;
+            updateOrderTable(material);
         }
 
         function drawDoc(k, items) {
@@ -1122,7 +1169,7 @@
                 const y = top + rowH * (i + 1) - 2, amount = o[d.price];
                 sum += amount;
                 if (i % 2) { g.fillStyle = '#f3f4f6'; g.fillRect(30, y - 28, 840, rowH); }
-                [i + 1, materialLabels[o.m], o.dia, o.length, o.qty, money(amount / o.qty), money(amount)]
+                [i + 1, materialLabels[o.m], diaText(o.m, o.dia), 'L ' + o.length, o.qty, money(amount / o.qty), money(amount)]
                     .forEach((v, j) => text(String(v), cols[j][1], y, { a: cols[j][2], w: j === 1 ? 180 : 150 }));
             });
 
