@@ -110,7 +110,7 @@
         details.calc-dd .result-card { padding: 5px; font-size: 14px; border-radius: 5px; }
         details.calc-dd .result-card span:not(.nw) { font-size: 15px !important; margin-top: 2px; }
         details.calc-dd .vat-line + .vat-line { margin-top: 3px; }
-        .quick-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 75%; min-width: 280px; margin: 0 auto 12px; }
+        .quick-prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 75%; margin: 0 auto 12px; }
         .quick-prices .result-card { font-size: 12px; padding: 8px; border-radius: 6px; }
         .quick-prices .result-card span { font-size: 18px; margin-top: 3px; }
         label.free-ship { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; cursor: pointer; }
@@ -124,6 +124,12 @@
         .numpad-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .numpad-keys button { height: 52px; font-size: 22px; font-weight: bold; border: none; border-radius: 8px; background: #334155; color: var(--text-strong); cursor: pointer; touch-action: manipulation; }
         .numpad-keys button.wide { grid-column: span 2; background: #16a34a; }
+        .quick-prices .result-card { min-width: 0; overflow-wrap: anywhere; }
+        @media (max-width: 600px) {
+            .quick-prices { width: 100%; gap: 5px; }
+            .quick-prices .result-card { padding: 6px 2px; }
+            .quick-prices .result-card span { font-size: clamp(13px, 4.4vw, 18px); }
+        }
         .add-cell { display: flex; align-items: flex-end; }
         .sub-box { margin-bottom: 24px; }
         .edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
