@@ -115,6 +115,15 @@
         .quick-prices .result-card span { font-size: 18px; margin-top: 3px; }
         label.free-ship { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; cursor: pointer; }
         label.free-ship input { width: 18px; height: 18px; }
+        .numpad { display: none; position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.5); align-items: flex-end; justify-content: center; }
+        .numpad.show { display: flex; }
+        .numpad-box { box-sizing: border-box; width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border); border-radius: 14px 14px 0 0; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+        .numpad-title { color: var(--muted); font-size: 14px; }
+        .numpad-value { font-size: 32px; font-weight: bold; text-align: right; color: var(--text-strong); padding: 6px 4px 10px; }
+        .numpad-value.old { color: var(--muted); }
+        .numpad-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .numpad-keys button { height: 52px; font-size: 22px; font-weight: bold; border: none; border-radius: 8px; background: #334155; color: var(--text-strong); cursor: pointer; touch-action: manipulation; }
+        .numpad-keys button.wide { grid-column: span 2; background: #16a34a; }
         .add-cell { display: flex; align-items: flex-end; }
         .sub-box { margin-bottom: 24px; }
         .edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -1189,7 +1198,7 @@
                     <div class="edit-name">${++n}. ${materialLabels[m]} ${specName(m, o)}</div>
                     <div class="edit-ctl">
                         <button onclick="changeQty('${m}', ${i}, ${o.qty - 1})">−</button>
-                        <input type="number" min="1" value="${o.qty}" onchange="changeQty('${m}', ${i}, this.value)">
+                        <input type="number" inputmode="none" min="1" value="${o.qty}" onchange="changeQty('${m}', ${i}, this.value)">
                         <button onclick="changeQty('${m}', ${i}, ${o.qty + 1})">+</button>
                         <button class="btn-delete" onclick="deleteOrder('${m}', ${i})">❌ ลบ</button>
                     </div>
@@ -1314,6 +1323,62 @@
             <div class="modal-buttons" id="modalButtons"></div>
         </div>
     </div>
+
+    <div class="numpad" id="numpad">
+        <div class="numpad-box">
+            <div class="numpad-title" id="numpadTitle"></div>
+            <div class="numpad-value" id="numpadValue"></div>
+            <div class="numpad-keys" id="numpadKeys"></div>
+        </div>
+    </div>
+    <script>
+        // แป้นกดตัวเลขสำหรับช่องกรอกตัวเลขทุกช่อง
+        (() => {
+            const pad = document.getElementById('numpad'), view = document.getElementById('numpadValue');
+            let target = null, typed = '';
+            const show = () => { view.textContent = typed || target.value || '0'; view.classList.toggle('old', !typed); };
+            const close = () => { pad.classList.remove('show'); target = null; };
+            ['7','8','9','4','5','6','1','2','3','.','0','⌫','C','ตกลง'].forEach(key => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.textContent = key;
+                if (key === 'ตกลง') b.className = 'wide';
+                b.onclick = () => {
+                    if (key === 'ตกลง') {
+                        const el = target, value = typed;
+                        close();
+                        if (value === '') return;
+                        el.value = String(Number(value));
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                        return;
+                    }
+                    if (key === 'C') typed = '';
+                    else if (key === '⌫') typed = typed.slice(0, -1);
+                    else if (key === '.') { if (!typed.includes('.')) typed = (typed || '0') + '.'; }
+                    else if (typed.length < 9) typed = (typed === '0' ? '' : typed) + key;
+                    show();
+                };
+                document.getElementById('numpadKeys').appendChild(b);
+            });
+            document.querySelectorAll('input[type="number"]:not([readonly])').forEach(el => el.setAttribute('inputmode', 'none'));
+            document.addEventListener('click', e => {
+                const el = e.target.closest('input[type="number"]:not([readonly])');
+                if (!el) return;
+                target = el; typed = '';
+                // ช่องความยาว: กดเข้าแล้วเริ่มที่ 0
+                if (el.id.startsWith('inputLength_')) {
+                    el.value = 0;
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                const label = el.parentElement.querySelector('label');
+                document.getElementById('numpadTitle').textContent = label ? label.textContent.trim() : 'ใส่ตัวเลข';
+                el.blur();
+                show();
+                pad.classList.add('show');
+            });
+            pad.addEventListener('click', e => { if (e.target === pad) close(); });
+        })();
+    </script>
 
 </body>
 </html>
