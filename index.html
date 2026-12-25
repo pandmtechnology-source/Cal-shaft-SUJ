@@ -110,6 +110,11 @@
         details.calc-dd .result-card { padding: 5px; font-size: 14px; border-radius: 5px; }
         details.calc-dd .result-card span:not(.nw) { font-size: 15px !important; margin-top: 2px; }
         details.calc-dd .vat-line + .vat-line { margin-top: 3px; }
+        .quick-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 75%; min-width: 280px; margin: 0 auto 12px; }
+        .quick-prices .result-card { font-size: 12px; padding: 8px; border-radius: 6px; }
+        .quick-prices .result-card span { font-size: 18px; margin-top: 3px; }
+        label.free-ship { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; cursor: pointer; }
+        label.free-ship input { width: 18px; height: 18px; }
         .add-cell { display: flex; align-items: flex-end; }
         .sub-box { margin-bottom: 24px; }
         .edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -146,13 +151,13 @@
 
         <!-- แท็บเลือกวัสดุ -->
         <div class="tab-bar">
-            <button class="tab-btn active" id="tabBtn_suj2" onclick="switchTab('suj2')">SUJ Linear</button>
-            <button class="tab-btn" id="tabBtn_s45c" onclick="switchTab('s45c')">S45C</button>
+            <button class="tab-btn" id="tabBtn_suj2" onclick="switchTab('suj2')">SUJ Linear</button>
+            <button class="tab-btn active" id="tabBtn_s45c" onclick="switchTab('s45c')">S45C</button>
             <button class="tab-btn" id="tabBtn_hydraulic" onclick="switchTab('hydraulic')">ท่อไฮดรอลิค</button>
         </div>
 
         <!-- ============ แท็บ SUJ2 ============ -->
-        <div class="tab-panel active" id="tabContent_suj2">
+        <div class="tab-panel" id="tabContent_suj2">
 
             <div class="section-box">
                 <h2><span class="badge">คำนวณระบบ</span><button onclick="resetTabToDefault('suj2')" class="btn-reset-small">🔄 Reset แท็บนี้</button></h2>
@@ -181,9 +186,15 @@
                         <label>จำนวน (ชิ้น)</label>
                         <input type="number" id="inputQty_suj2" value="1" oninput="calculateOutputs('suj2')">
                     </div>
+                    <div>
+                        <label>ค่าจัดส่ง (บาท)</label>
+                        <select class="ship-input" id="inputShip_suj2" onchange="onShipInput(this.value)"><option value="0" hidden>0</option><option value="50">50</option><option value="100" selected>100</option><option value="150">150</option><option value="200">200</option><option value="250">250</option><option value="300">300</option><option value="400">400</option><option value="500">500</option></select>
+                        <label class="free-ship"><input type="checkbox" class="free-input" onchange="onFreeShip(this.checked)"> จัดส่งฟรี</label>
+                    </div>
                     <div class="add-cell"><button onclick="addOrderRow('suj2')" class="btn-add">➕ บันทึกรายการ</button></div>
                 </div>
 
+                <div class="quick-prices"><div class="result-card bg-cost">🛒 ซื้อรวม ก่อน VAT<span id="quickBuy_suj2">-</span><div>ต่อชิ้น <b id="quickBuyEach_suj2">-</b></div></div><div class="result-card bg-mm">💰 ขายรวม ก่อน VAT<span id="quickSell_suj2">-</span><div>ต่อชิ้น <b id="quickSellEach_suj2">-</b></div><div>รวมค่าส่ง <b id="quickSellShip_suj2">-</b></div></div><div class="result-card bg-profit">📈 กำไรรวม ก่อน VAT<span id="quickProfit_suj2">-</span><div>ต่อชิ้น <b id="quickProfitEach_suj2">-</b></div></div></div>
                 <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
                 <div class="pane pane-buy"><div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
                 <div class="grid-results buy-row">
@@ -207,7 +218,7 @@
         </div>
 
         <!-- ============ แท็บ S45C ============ -->
-        <div class="tab-panel" id="tabContent_s45c">
+        <div class="tab-panel active" id="tabContent_s45c">
 
             <div class="section-box">
                 <h2><span class="badge">คำนวณระบบ</span><button onclick="resetTabToDefault('s45c')" class="btn-reset-small">🔄 Reset แท็บนี้</button></h2>
@@ -240,9 +251,15 @@
                         <label>จำนวน (ชิ้น)</label>
                         <input type="number" id="inputQty_s45c" value="1" oninput="calculateOutputs('s45c')">
                     </div>
+                    <div>
+                        <label>ค่าจัดส่ง (บาท)</label>
+                        <select class="ship-input" id="inputShip_s45c" onchange="onShipInput(this.value)"><option value="0" hidden>0</option><option value="50">50</option><option value="100" selected>100</option><option value="150">150</option><option value="200">200</option><option value="250">250</option><option value="300">300</option><option value="400">400</option><option value="500">500</option></select>
+                        <label class="free-ship"><input type="checkbox" class="free-input" onchange="onFreeShip(this.checked)"> จัดส่งฟรี</label>
+                    </div>
                     <div class="add-cell"><button onclick="addOrderRow('s45c')" class="btn-add">➕ บันทึกรายการ</button></div>
                 </div>
 
+                <div class="quick-prices"><div class="result-card bg-cost">🛒 ซื้อรวม ก่อน VAT<span id="quickBuy_s45c">-</span><div>ต่อชิ้น <b id="quickBuyEach_s45c">-</b></div></div><div class="result-card bg-mm">💰 ขายรวม ก่อน VAT<span id="quickSell_s45c">-</span><div>ต่อชิ้น <b id="quickSellEach_s45c">-</b></div><div>รวมค่าส่ง <b id="quickSellShip_s45c">-</b></div></div><div class="result-card bg-profit">📈 กำไรรวม ก่อน VAT<span id="quickProfit_s45c">-</span><div>ต่อชิ้น <b id="quickProfitEach_s45c">-</b></div></div></div>
                 <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
                 <div class="pane pane-buy"><div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
                 <div class="grid-results buy-row">
@@ -298,9 +315,15 @@
                         <label>จำนวน (ชิ้น)</label>
                         <input type="number" id="inputQty_hydraulic" value="1" oninput="calculateOutputs('hydraulic')">
                     </div>
+                    <div>
+                        <label>ค่าจัดส่ง (บาท)</label>
+                        <select class="ship-input" id="inputShip_hydraulic" onchange="onShipInput(this.value)"><option value="0" hidden>0</option><option value="50">50</option><option value="100" selected>100</option><option value="150">150</option><option value="200">200</option><option value="250">250</option><option value="300">300</option><option value="400">400</option><option value="500">500</option></select>
+                        <label class="free-ship"><input type="checkbox" class="free-input" onchange="onFreeShip(this.checked)"> จัดส่งฟรี</label>
+                    </div>
                     <div class="add-cell"><button onclick="addOrderRow('hydraulic')" class="btn-add">➕ บันทึกรายการ</button></div>
                 </div>
 
+                <div class="quick-prices"><div class="result-card bg-cost">🛒 ซื้อรวม ก่อน VAT<span id="quickBuy_hydraulic">-</span><div>ต่อชิ้น <b id="quickBuyEach_hydraulic">-</b></div></div><div class="result-card bg-mm">💰 ขายรวม ก่อน VAT<span id="quickSell_hydraulic">-</span><div>ต่อชิ้น <b id="quickSellEach_hydraulic">-</b></div><div>รวมค่าส่ง <b id="quickSellShip_hydraulic">-</b></div></div><div class="result-card bg-profit">📈 กำไรรวม ก่อน VAT<span id="quickProfit_hydraulic">-</span><div>ต่อชิ้น <b id="quickProfitEach_hydraulic">-</b></div></div></div>
                 <details class="calc-dd"><summary>🛒 ซื้อ (ต้นทุน) / 💰 ขาย</summary>
                 <div class="pane pane-buy"><div class="row-label buy">🛒 ซื้อ (ต้นทุน)</div>
                 <div class="grid-results buy-row">
@@ -755,6 +778,9 @@
             const qtyEl = document.getElementById(`inputQty_${m}`);
             if (qtyEl) qtyEl.value = 1;
 
+            document.querySelectorAll('.ship-input').forEach(el => { el.value = 100; el.disabled = false; });
+            document.querySelectorAll('.free-input').forEach(el => { el.checked = false; });
+
             updateCostByDia(m);
             renderRefTable(m);
             updateOrderTable(m);
@@ -766,7 +792,7 @@
                 'ยืนยันการ Reset เป็นค่าเริ่มต้นของทุกแท็บ?\n\nระบบจะลบรายการที่บันทึกไว้ทุกรายการในทุกวัสดุ (SUJ Linear, S45C, ท่อไฮดรอลิค) และตั้งค่าต่างๆ กลับเป็นค่าเริ่มต้น การกระทำนี้ไม่สามารถย้อนกลับได้',
                 () => {
                     ['suj2', 's45c', 'hydraulic'].forEach(m => resetMaterialToDefault(m));
-                    switchTab('suj2');
+                    switchTab('s45c');
                     updateCombinedSummary();
                 }
             );
@@ -884,10 +910,17 @@
             if (beforeVatElement) beforeVatElement.textContent = totalSell.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
             if (withVatElement) withVatElement.textContent = totalWithVat.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
             if (profitElement) profitElement.textContent = profit.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // ซื้อ / ขาย ก่อน VAT ที่แสดงทันที
+            const quick = { Buy: totalCost, BuyEach: totalCost / qty, Sell: totalSell, SellEach: totalSell / qty, SellShip: totalSell + (isFreeShip() ? 0 : shipCost()), Profit: profit - (isFreeShip() ? shipCost() : 0) };
+            quick.ProfitEach = quick.Profit / qty;
+            Object.entries(quick).forEach(([key, v]) => {
+                document.getElementById(`quick${key}_${material}`).textContent = v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            });
         }
 
         function clearResults(material) {
-            const ids = [`resWeightPerPiece_${material}`, `resWeightTotal_${material}`, `resCostPerPiece_${material}`, `resPricePerMm_${material}`, `resTotalSell_${material}`, `resBeforeVat_${material}`, `resWithVat_${material}`, `resProfit_${material}`];
+            const ids = [`resWeightPerPiece_${material}`, `resWeightTotal_${material}`, `resCostPerPiece_${material}`, `resPricePerMm_${material}`, `resTotalSell_${material}`, `resBeforeVat_${material}`, `resWithVat_${material}`, `resProfit_${material}`, `quickBuy_${material}`, `quickBuyEach_${material}`, `quickSell_${material}`, `quickSellEach_${material}`, `quickSellShip_${material}`, `quickProfit_${material}`, `quickProfitEach_${material}`];
             ids.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = '-';
@@ -1111,6 +1144,23 @@
         };
         const money = n => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+        // ค่าจัดส่ง ใช้ค่าเดียวกันทุกแท็บ
+        let shipBeforeFree = 100; // ค่าส่งจริงที่จำไว้ตอนติ๊กจัดส่งฟรี
+        const shipCost = () => Math.max(0, Number(isFreeShip() ? shipBeforeFree : document.getElementById('inputShip_suj2').value) || 0);
+        const isFreeShip = () => document.querySelector('.free-input').checked;
+        function onFreeShip(checked) {
+            if (checked) shipBeforeFree = document.getElementById('inputShip_suj2').value;
+            document.querySelectorAll('.free-input').forEach(el => { el.checked = checked; });
+            document.querySelectorAll('.ship-input').forEach(el => { el.value = checked ? 0 : shipBeforeFree; el.disabled = checked; });
+            ['suj2', 's45c', 'hydraulic'].forEach(calculateOutputs);
+            renderDocs();
+        }
+        function onShipInput(value) {
+            document.querySelectorAll('.ship-input').forEach(el => { if (el.value !== value) el.value = value; });
+            ['suj2', 's45c', 'hydraulic'].forEach(calculateOutputs);
+            renderDocs();
+        }
+
         function renderDocs() {
             const items = ['suj2', 's45c', 'hydraulic'].flatMap(m => savedOrders[m].map(o => ({ ...o, m })));
             document.getElementById('editBox').style.display = items.length ? 'block' : 'none';
@@ -1158,7 +1208,7 @@
 
         function drawDoc(k, items) {
             const d = DOC[k], c = document.getElementById('doc_' + k);
-            const W = 900, rowH = 44, top = 160, H = top + rowH * (items.length + 1) + 160;
+            const W = 900, rowH = 44, top = 160, H = top + rowH * (items.length + 1) + 196;
             c.width = W * 2; c.height = H * 2;
             const g = c.getContext('2d');
             g.scale(2, 2);
@@ -1196,6 +1246,19 @@
             if (specMats.length) {
                 text('สเปกสินค้า', 30, y, { b: true });
                 specMats.forEach((m, i) => text(`${materialLabels[m]}: ${SPECS[m]}`, 30, y + 30 * (i + 1), { w: 640 }));
+            }
+            const free = k === 'sell' && isFreeShip();
+            const ship = k === 'sell' && !free ? shipCost() : 0;
+            if (free) {
+                text('ค่าจัดส่ง', 710, y, { a: 'right' });
+                text('ฟรี', 870, y, { a: 'right' });
+                y += 36;
+            }
+            if (ship) {
+                text('ค่าจัดส่ง', 710, y, { a: 'right' });
+                text(money(ship), 870, y, { a: 'right' });
+                y += 36;
+                sum += ship;
             }
             [['ยอดก่อน VAT', sum], ['VAT 7%', sum * 0.07], ['ยอดรวมสุทธิ', sum * 1.07]].forEach(([label, v], i) => {
                 const o = i === 2 ? { b: true, s: 22, c: d.color } : {};
